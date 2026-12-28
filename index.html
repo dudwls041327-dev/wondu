@@ -137,6 +137,7 @@ dl{margin:20px 0;display:grid;grid-template-columns:5.500em 1fr;gap:9px 12px}dt{
 summary{min-height:48px;display:flex;align-items:center;color:var(--soft);cursor:pointer}details img{width:100%;border-radius:16px}
 #toast{position:fixed;inset:auto 20px 84px;max-width:420px;margin:auto;background:light-dark(#0f1a16,#2f4a40);color:#fff;border-radius:16px;padding:4px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;z-index:9;font-size:15px}#toast button{flex:none;white-space:nowrap;color:#bcd6cb;font-weight:600}
 .nb nav{padding-bottom:58px}.nb #toast{bottom:136px}.nb body{padding-bottom:58px}
+#csug{margin-top:6px}#csug .sg{display:block;margin:10px 0 2px}#csug button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 2px;text-align:start;border-bottom:1px solid var(--line)}#csug button:last-child{border:0}#csug b{font-weight:600;min-width:0;overflow-wrap:anywhere}#csug small{color:var(--soft);font-size:14px;flex:none;max-width:45%;text-align:end}#csug [data-newshop] b{color:var(--acct)}
 </style>
 <nav aria-label="화면"><div class="w" style="padding:0">
  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</button>
@@ -152,11 +153,11 @@ summary{min-height:48px;display:flex;align-items:center;color:var(--soft);cursor
   <p id="msg" role="status"></p>
   <div class="f x-name"><label for="f-name">나라, 원두, 메뉴 중 아는 것만 적어요</label><input id="f-name" maxlength="120" placeholder="나라, 원두, 메뉴 이름"><div class="ch" id="sug" style="margin-top:14px"></div></div>
   <div class="f x-rate" style="margin-top:0"><span class="lb x-all" style="margin-top:18px">평가</span><div id="rate"></div></div>
-  <button type="button" class="btn sub x-rate" id="more" style="margin-top:16px">맛, 카페, 메모도 적기</button>
+  <div class="f x-rate" id="shopf"><label for="f-shop">어느 카페 커피예요? (넘어가도 돼요)</label><input id="f-shop" maxlength="80" placeholder="카페 이름" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div id="csug"></div></div>
+  <button type="button" class="btn sub x-rate" id="more" style="margin-top:16px">맛, 메모도 적기</button>
   <div class="f x-rate mo"><span class="lb">어떤 맛이 났어요?</span><div class="ch" id="feel"></div><p id="fines" class="soft" style="margin-top:10px;color:var(--ink)" hidden></p><button type="button" class="btn sub" id="wopen" style="margin-top:12px">색깔 맛 휠 돌려서 고르기</button></div>
   <div class="f x-rate mo"><span class="lb">산미는요?</span><div class="ch" id="sour"></div></div>
-  <div class="f x-rate mo"><label for="f-shop">카페·로스터</label><input id="f-shop" maxlength="80" list="shops"><datalist id="shops"></datalist></div>
-  <button type="button" class="soft x-rate mo" id="memob" style="margin-top:10px">+ 메모 남기기</button><div class="f x-rate mo" id="memof"><label for="f-memo">한 줄 메모</label><textarea id="f-memo" rows="2" maxlength="1000"></textarea></div>
+    <button type="button" class="soft x-rate mo" id="memob" style="margin-top:10px">+ 메모 남기기</button><div class="f x-rate mo" id="memof"><label for="f-memo">한 줄 메모</label><textarea id="f-memo" rows="2" maxlength="1000"></textarea></div>
   <div class="x-all">
    <div class="f"><label for="f-date">마신 날</label><input id="f-date" type="date"></div>
    <div class="f"><label for="f-dex">도감 원두</label><select id="f-dex"></select></div>
@@ -346,12 +347,46 @@ const CARD=(()=>{
   const pr=PRO.filter(x=>x[2].test(t)&&!['infused','flavored'].includes(x[0])).map(x=>x[1]).filter(x=>x!=='허니'||/honey ?process|허니|\bhoney\b[^\n]*(method|process)|(method|process)[^\n]*honey/.test(t));
   const mix=c.length>1&&/blend|블렌[드딩]/.test(t);if(mix)id='';const vr=VAR.filter(x=>x[2].test(x[0]==='bourbon'?t.replace(/핑크 ?(버번|부르봉)|pink bourbon/g,''):t)).map(x=>x[1]).slice(0,3),nt=[...new Set(NT.filter(x=>x[1].test(t)).map(x=>x[0]))];let notes=nt.filter(n=>!(n==='베리'&&nt.some(x=>/.베리/.test(x)))).slice(0,6);
   const al=t.match(/(\d[.,]?\d{3}) ?[-~–] ?(\d[.,]?\d{3}) ?m/)||t.match(/(\d[.,]?\d{3}) ?m(?:asl)?\b/),land=c[0]&&(c[0]==='미국(하와이)'?'하와이':c[0]);
-  const shop=cafes.map(x=>x.name).find(n=>{const k=norm(n.split(' ')[0]);return k.length>2&&flat.includes(k)})||'';
+  const shop=SHOP.read(raw);
   const dt=t.match(/(20\d\d)[.\-/년 ]{1,3}(\d{1,2})[.\-/월 ]{1,3}(\d{1,2})/),g=t.match(/\b(\d{2,4}) ?g\b/);
   const base=mix?'블렌드':id?full(BY[id]):land||(/blend|블렌[드딩]/.test(t)?'블렌드':'');
   return{name:base?[base,/super ?natural|슈퍼 ?내추럴/.test(t)?'슈퍼내추럴':pr[0]].filter(Boolean).join(' '):'',shop,dex:id,notes,process:pr.join(', '),variety:vr.join(', '),roast:'',farm:al?al[0].replace(/ /g,''):'',roasted:dt&&/roast|로스팅|볶/.test(t)?`${dt[1]}-${dt[2].padStart(2,'0')}-${dt[3].padStart(2,'0')}`:'',grams:g?g[1]:'',unsure:base&&!id&&land&&!mix?'어느 지역인지 못 찾았어요. 고치기를 눌러 이름을 확인해 주세요.':''}}
- const run=(img,signal)=>{const p=job.then(async()=>{if(signal?.aborted)throw Object.assign(new Error(),{code:'cancelled'});const w=await worker();let txt='',o={name:''};for(const m of['3','11']){if(signal?.aborted)throw Object.assign(new Error(),{code:'cancelled'});await w.setParameters({tessedit_pageseg_mode:m});txt+='\n'+(await w.recognize(img)).data.text;o=parse(txt);if(o.dex)break}return o});job=p.catch(()=>{});return p};
+ const run=(img,signal)=>{const p=job.then(async()=>{if(signal?.aborted)throw Object.assign(new Error(),{code:'cancelled'});const w=await worker();let txt='',o={name:''};for(const m of['3','11']){if(signal?.aborted)throw Object.assign(new Error(),{code:'cancelled'});await w.setParameters({tessedit_pageseg_mode:m});txt+='\n'+(await w.recognize(img)).data.text;const n=parse(txt);o=o.dex?{...o,shop:n.shop}:n;if(o.dex&&o.shop)break}return o});job=p.catch(()=>{});return p};
  return{run,parse,warm:()=>worker().catch(()=>{})}})();
+// 카페 이름: 카드에서 읽기, 비슷한 이름 고르기, 살짝 틀린 이름도 방문으로 잇기
+const SHOP=(()=>{
+ const EN={빈브라더스:'beanbrothers',블랙업:'blackup',브루잉세레모니:'brewingceremony',카테고릭:'categorique',커피파인더:'coffeefinder',헤베커피:'hebecoffee',호커스포커스:'hocuspocus',인텔리젠시아:'intelligentsia',모모스커피:'momoscoffee momos',프로토콜:'protokoll',언페이지:'unpage',파이브브루잉:'fivebrewing',포이어:'foyerroasters',아이덴티티커피랩:'identitycoffeelab identity',키헤이:'kihei',커피몽타주:'coffeemontage',원두잇:'onedoit',레드플랜트:'redplant',스티머스:'steamers',팀트:'timtcoffee',발루토:'valuto',영앤도터스:'younganddaughters'};
+ const jm=s=>norm(s).normalize('NFD'),far=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return m[b.length]};
+ const en=n=>{const k=norm(n);return Object.entries(EN).filter(([b])=>k.startsWith(b)).map(x=>x[1]).join(' ')};
+ // 전에 간 곳이 먼저, 그다음 카페 목록
+ const all=()=>{const m=new Map();most(rows.map(r=>r.shop)).forEach(([n,c])=>{if(!n||n==='집에서')return;const e=cafes.some(x=>norm(x.name)===norm(n))?[]:typo(n);if(e.length===1)n=e[0].name;const k=norm(n);m.set(k,{name:n,n:c+(m.get(k)?.n||0),at:''})});cafes.forEach(c=>{const k=norm(c.name),o=m.get(k);m.set(k,{name:c.name,n:o?.n||0,at:[c.city,c.area].filter(Boolean).join(' ')})});return[...m.values()].sort((a,b)=>b.n-a.n)};
+ function find(q){
+  const L=all(),w=jm(q),W=String(q).split(/\s+/).map(jm).filter(Boolean);if(!w)return L.filter(x=>x.n).slice(0,4);
+  const key=x=>jm(x.name)+' '+en(x.name).replace(/ /g,'|')+' '+jm(x.at),hit=L.filter(x=>jm(x.name).includes(w)||W.every(p=>key(x).includes(p)));
+  const lim=w.length<4?0:w.length<9?2:3,near=lim?L.filter(x=>!hit.includes(x)).map(x=>{const a=jm(x.name);let d=9;for(const s of[a,...en(x.name).split(' ')])if(s)for(let k=-1;k<2;k++)d=Math.min(d,far(w,s.slice(0,w.length+k)));return[d,x]}).filter(x=>x[0]<=lim).sort((a,b)=>a[0]-b[0]).map(x=>x[1]):[];
+  return[...hit,...near].slice(0,5)}
+ // 자모 하나까지만 봐준다. 루하커피와 루리커피처럼 진짜 다른 가게는 섞지 않는다
+ const typo=s=>{const w=jm(s);if(w.length<6)return[];return cafes.filter(c=>far(w,jm(c.name))<=1)};
+ function read(raw){
+  const t=raw.toLowerCase().normalize('NFKC'),flat=t.replace(/\s+/g,''),word=[...new Set(t.match(/[a-z]{5,}/g)||[])],line=t.split('\n').map(x=>x.replace(/[^a-z]/g,'')).filter(x=>x.length>4&&x.length<30);
+  const ok=w=>w.length>5&&(flat.includes(w)||(w.length>7&&[...word,...line].some(x=>Math.abs(x.length-w.length)<4&&far(x,w)<=(w.length>11?3:1))));
+  const past=all().filter(x=>x.n&&norm(x.name).length>2&&flat.includes(norm(x.name)))[0];if(past)return past.name;
+  const m=cafes.filter(c=>{const k=norm(c.name),b=norm(c.name.split(' ')[0]);return flat.includes(k)||(b.length>2&&flat.includes(b))||en(c.name).split(' ').some(ok)});
+  if(m.length){const full=m.filter(c=>flat.includes(norm(c.name)));if(full.length===1)return full[0].name;if(m.length===1)return m[0].name;const b=m[0].name.split(' ')[0];return m.every(c=>c.name.split(' ')[0]===b)?b:''}
+  for(const l of raw.normalize('NFKC').split('\n').map(x=>x.trim().replace(/\s+/g,' '))){
+   const k=l.match(/^[가-힣A-Za-z0-9&' ]{2,14}(커피|로스터스|로스터리|커피랩|커피하우스|커피바)$/),e=l.match(/^[A-Za-z][A-Za-z&' ]{2,20} (coffee|roasters|roastery|coffee roasters)$/i);
+   if(k&&!/스페셜|오늘|드립|필터|핸드|싱글|원두|아이스|블렌|디카페|좋은|맛있|마신|콜드|브루 ?커피|내린|볶|한잔|한 잔|우리|이 커피/.test(l))return l;
+   if(e&&!/special|single|filter|drip|direct|green|arabica|origin|fresh|good|best|your|our|this|enjoy|about|iced|cold|blend|natural|washed|decaf|^the coffee$/i.test(l))return l}
+  return''}
+ let fresh='';
+ function draw(){const v=$('f-shop').value.trim(),k=norm(v),L=v==='집에서'||all().some(x=>norm(x.name)===k)?[]:find(v);
+  $('csug').innerHTML=(L.length?`<span class="sg">${v?'이 카페인가요?':'자주 간 카페'}</span>`:'')+L.map(x=>`<button type="button" data-shop="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc([x.at,x.n?`${x.n}잔`:''].filter(Boolean).join(' · '))}</small></button>`).join('')+(v.length>1&&v!=='집에서'&&ccol&&!cafes.some(c=>norm(c.name)===k)?`<button type="button" data-newshop aria-pressed="${fresh===k}"><b>${fresh===k?'저장하면 카페 탭에도 추가돼요':`${L.length?'다른 곳이면':'목록에 없어요.'} "${esc(v)}" 추가하기`}</b></button>`:'')}
+ function wire(){
+  $('f-shop').addEventListener('input',()=>{fresh='';draw()});
+  $('f-shop').addEventListener('focus',()=>setTimeout(()=>$('shopf').scrollIntoView({block:'start',behavior:'smooth'}),350));
+  $('csug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('newshop'in b.dataset){const k=norm($('f-shop').value);fresh=fresh===k?'':k}else{fresh='';$('f-shop').value=b.dataset.shop;$('f-shop').blur()}draw()})}
+ const saved=async n=>{const k=fresh;fresh='';if(k&&k===norm(n)&&ccol)try{await addCafe({name:n})}catch{}};
+ return{read,typo,draw,wire,saved,reset:()=>{fresh=''}}})();
 const extras=()=>{const m=new Map();rows.forEach(r=>{if(!BY[r.dex]&&!isMenu(r)){const k=norm(r.name);m.has(k)?m.get(k).push(r):m.set(k,[r])}});return[...m.values()]};
 const item=r=>`<li><button type="button" class="row" data-log="${esc(r.id)}">${art(r.dex)}<span><strong>${esc(r.name)}</strong><small>${[day(r.date),r.shop].filter(Boolean).map(esc).join(' · ')}</small></span>${tag(r)}</button></li>`;
 const short=d=>{const n=d.name.replace(/^(콜롬비아|브라질|과테말라|코스타리카|파나마|자메이카|하와이|수마트라|술라웨시|예멘|인도|르완다|인도네시아|중국|케냐(?! AA)) /,''),c=d.id==='kona'?'하와이':d.country;return n+(d.name.startsWith(c)&&n===d.name?'':`<small>${c}</small>`)};
@@ -455,7 +490,7 @@ async function findBase(){const w=$('bin').value.trim();if(!w){$('bmsg').textCon
  catch{$('bmsg').textContent='찾지 못했어요. 가까운 큰 도시로 적어주세요.'}finally{$('bgo').disabled=false}}
 let been=new Map();
 function matchVisits(){ // 지점이 여럿이라 어디인지 모르면 표시하지 않는다
- been=new Map();rows.forEach(r=>{const s=norm(r.shop);if(!s)return;let m=cafes.filter(c=>norm(c.name)===s);if(!m.length)m=cafes.filter(c=>norm(c.name).includes(s)||s.includes(norm(c.name)));if(m.length===1)been.set(m[0].id,(been.get(m[0].id)||0)+1)})}
+ been=new Map();rows.forEach(r=>{const s=norm(r.shop);if(!s)return;let m=cafes.filter(c=>norm(c.name)===s);if(!m.length)m=cafes.filter(c=>norm(c.name).includes(s)||s.includes(norm(c.name)));if(!m.length)m=SHOP.typo(r.shop);if(m.length===1)been.set(m[0].id,(been.get(m[0].id)||0)+1)})}
 const went=c=>been.has(c.id)||c.been===true;
 const mapUrl=c=>MAP+encodeURIComponent([c.city,c.name].filter(Boolean).join(' '));
 function drawCafes(){
@@ -584,11 +619,11 @@ function fill(o){pk=null;allLand=false;fine=[...(o.fine||[])];showFine();F.forEa
 function now(){const n=$('f-name').value.trim();$('nowt').textContent=n||(scan?'카드를 읽고 있어요. 처음 한 번은 조금 걸려요…':'');$('now').classList.toggle('on',!n&&!!scan);$('now').hidden=step==='name'||!(n||scan);$('fix').hidden=!n;prevSeen(n)}
 function prevSeen(n){const k=norm(n),dx=$('f-dex').value,a=editing||!n||step==='all'?[]:rows.filter(r=>norm(r.name)===k),b=a.length||editing||!n||!dx||step==='all'?[]:rows.filter(r=>r.dex===dx),m=a.length?a:b;$('prev').hidden=!m.length||step==='name';if(m.length)$('prev').textContent=`${a.length?'전에':`${BY[dx].name} 원두는 전에`} ${m.length}번 마셔봤어요${has(m[0])?` · ${RATE[m[0].rating]}`:''}`}
 function to(s){if(s==='taste')s='rate';step=s;$('fm').dataset.step=s;$('ft').textContent={name:'뭐 마셨어요?',rate:'또 마시고 싶어요?',all:editing?'기록 고치기':'커피 정보'}[s];
- $('back').hidden=!((s==='rate'&&!photo&&!scan)||(s==='all'&&!editing));$('del').hidden=!editing;$('save').textContent=s==='name'?'다음':'저장';$('save').disabled=!col;memo(!!$('f-memo').value||s==='all');now();if(s==='name')sug();$('form').scrollTop=0}
+ $('back').hidden=!((s==='rate'&&!photo&&!scan)||(s==='all'&&!editing));$('del').hidden=!editing;$('save').textContent=s==='name'?'다음':'저장';$('save').disabled=!col;memo(!!$('f-memo').value||s==='all');now();if(s==='name')sug();SHOP.draw();$('form').scrollTop=0}
 function memo(o){$('memof').hidden=!o;$('memob').hidden=o||step==='name'}
 function openForm(r,preset={},s='name'){
  scan?.abort();scan=null;pending=false;editing=r?.id??null;photo=null;oldPhoto=r?.photo??null;dated=!!r;unsure='';$('msg').textContent='';
- fill(r?{name:r.name,memo:r.memo,shop:r.shop,date:r.date,dex:BY[r.dex]?r.dex:'',notes:tags(r).join(', '),proc:r.process,var:r.variety,roast:r.roast,farm:r.farm,rate:r.rating,feel:feels(r),fine:fineOf(r),sour:r.sour}:{date:today(),...preset});
+ SHOP.reset();fill(r?{name:r.name,memo:r.memo,shop:r.shop,date:r.date,dex:BY[r.dex]?r.dex:'',notes:tags(r).join(', '),proc:r.process,var:r.variety,roast:r.roast,farm:r.farm,rate:r.rating,feel:feels(r),fine:fineOf(r),sour:r.sour}:{date:today(),...preset});
  first=JSON.stringify(val());to(r?'all':s);if($('info').open)$('info').close();if(!$('form').open)$('form').showModal();
 }
 function closeForm(){pending=false;scan?.abort();scan=null;if($('form').open)$('form').close()}
@@ -627,7 +662,7 @@ async function readCard(file){
   if(!s(o?.name))return fail('나라나 원두 이름을 못 읽었어요. 흔들리지 않게 다시 찍거나 아래에서 골라주세요.');
   const got={name:s(o.name),shop:s(o.shop),dex:BY[o.dex]?o.dex:'',notes:Array.isArray(o.notes)?o.notes.map(s).filter(Boolean).slice(0,6).join(', '):'',proc:s(o.process),var:s(o.variety),roast:s(o.roast),farm:s(o.farm)};
   for(const k in got)if(!$('f-'+k).value)$('f-'+k).value=got[k];
-  unsure=s(o.unsure);scan=null;now();if(unsure)$('msg').textContent='확인해 주세요: '+unsure;
+  unsure=s(o.unsure);scan=null;now();SHOP.draw();if(unsure)$('msg').textContent='확인해 주세요: '+unsure;
   if(pending){pending=false;$('save').disabled=false;$('fm').requestSubmit()}
  }catch(e){if(scan!==ctl||e?.code==='cancelled')return;fail(e?.code==='rate_limited'?'지금은 사용량이 많아 카드를 읽지 못했어요. 이름만 적어주세요.':'카드를 읽지 못했어요. 처음 한 번은 인터넷이 필요해요. 아래에서 골라도 돼요.')}
 }
@@ -675,7 +710,7 @@ $('fm').onsubmit=async e=>{
   if(photo&&assets){try{ph=(await assets.upload(photo,{type:'image/jpeg'})).id;oldPhoto=ph;photo=null}catch{lost=true}}
   const d={...(old?body(old):{}),name:v.name.trim(),shop:v.shop.trim(),date:dated&&v.date?v.date:today(),rating:v.rate===''?null:+v.rate,memo:v.memo.trim(),feel:v.feel,fine:v.fine.filter(t=>v.feel.some(f=>SUB[f]?.includes(t))),sour:v.sour===''?null:+v.sour,dex:v.dex,notes:v.notes.split(/[,，、]/).map(s=>s.trim()).filter(Boolean).slice(0,12),process:v.proc.trim(),variety:v.var.trim(),roast:v.roast.trim(),farm:v.farm.trim(),photo:ph||'',at:old?.at||Date.now()};
   const isNew=!old&&!rows.some(r=>d.dex?r.dex===d.dex:!BY[r.dex]&&norm(r.name)===norm(d.name)),k=new Set(rows.map(r=>r.dex).filter(i=>BY[i]));
-  await(old?col.doc(old.id):col.doc()).set(d);const u=unsure;closeForm();
+  await(old?col.doc(old.id):col.doc()).set(d);const u=unsure;await SHOP.saved(d.shop);closeForm();
   if(isNew&&d.dex)k.add(d.dex);
   if(isNew&&d.dex)bravo(BY[d.dex],k);else toast(lost?'저장했어요. 사진은 올리지 못했어요.':u?'저장했어요. 카드가 흐렸으니 확인해 주세요.':isNew?(d.dex?`새 원두 ${BY[d.dex].name}! ${DEX.length}종 중 ${k.size}종 모았어요`:isMenu(d)?'저장했어요':'저장했어요. 도감에 새 칸을 만들었어요.'):'저장했어요');
  }catch(err){$('msg').textContent=err?.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 오래된 기록을 지운 뒤 다시 저장해 주세요.':'저장하지 못했어요. 다시 눌러주세요.';$('form').scrollTop=0;$('save').textContent='저장'}
@@ -748,9 +783,9 @@ $('rvdel').onclick=()=>putRev(null,'리뷰를 지웠어요');
 $('f-name').addEventListener('input',()=>{if(step==='name'){$('f-dex').value='';if(pk)$('f-proc').value='';sug()}});
 $('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('all'in d){allLand=true;sug()}else if('back'in d){const c=land0(pk.d);pk=null;$('f-name').value=c;$('f-dex').value=$('f-proc').value='';sug()}else if(d.c){$('f-name').value=d.c;$('f-dex').value='';sug();$('form').scrollTop=0}else if(d.p){const D=BY[d.p],T=$('f-name').value.toUpperCase().split(/\s+/),has=full(D).split(' ');pk={d:D,a:d.a||'',g:(GRADE[D.country]||'').split(' ').find(x=>T.includes(x.toUpperCase())&&!has.includes(x))||'',p:''};usePk()}else if(d.k){pk[d.k]=pk[d.k]===d.v?'':d.v;usePk()}else{$('f-name').value=d.n;$('f-dex').value=d.d;$('fm').requestSubmit()}};
 
-$('snap').addEventListener('click',()=>CARD.warm());$('hand').addEventListener('click',()=>{$('shops').innerHTML=[...new Set([...rows.map(r=>r.shop),...cafes.map(c=>c.name)].filter(x=>x&&x!=='집에서'))].slice(0,80).map(x=>`<option value="${esc(x)}">`).join('')});
+$('snap').addEventListener('click',()=>CARD.warm());SHOP.wire();
 $('more').onclick=()=>$('fm').classList.remove('less');
-new MutationObserver(()=>{if(!$('form').open)return;$('fm').classList.toggle('less',!editing&&!$('f-shop').value&&!$('f-memo').value);sug()}).observe($('form'),{attributes:true,attributeFilter:['open']});
+new MutationObserver(()=>{if(!$('form').open)return;$('fm').classList.toggle('less',!editing&&!$('f-memo').value);sug()}).observe($('form'),{attributes:true,attributeFilter:['open']});
 function bravo(d,k){const n=new Set([...k].map(i=>land0(BY[i]))).size,all=new Set(DEX.map(land0)).size;info('새 원두를 모았어요!',`<div class="pic">${art(d.id)}<p><strong>${full(d)}</strong><br>${d.taste} 맛이 흔해요</p></div>`+list([['모은 원두',`${DEX.length}종 중 ${k.size}종`],['켜진 나라',`${all}곳 중 ${n}곳`]])+'<button type="button" class="btn" id="bmap" style="margin-top:14px">세계지도 보기</button>');$('bmap').onclick=()=>{$('info').close();book='bean';zone='';draw();go('dex')}}
 window.cardScan=CARD.run;
 {const nb=()=>{const f=document.getElementById('nl-badge-frame');document.documentElement.classList.toggle('nb',!!f&&f.getClientRects().length>0)};new MutationObserver(nb).observe(document.documentElement,{childList:true,subtree:true});nb()}
