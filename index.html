@@ -138,6 +138,7 @@ summary{min-height:48px;display:flex;align-items:center;color:var(--soft);cursor
 #toast{position:fixed;inset:auto 20px 84px;max-width:420px;margin:auto;background:light-dark(#0f1a16,#2f4a40);color:#fff;border-radius:16px;padding:4px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;z-index:9;font-size:15px}#toast button{flex:none;white-space:nowrap;color:#bcd6cb;font-weight:600}
 .nb nav{padding-bottom:58px}.nb #toast{bottom:136px}.nb body{padding-bottom:58px}
 #csug{margin-top:6px}#csug .sg{display:block;margin:10px 0 2px}#csug button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 2px;text-align:start;border-bottom:1px solid var(--line)}#csug button:last-child{border:0}#csug b{font-weight:600;min-width:0;overflow-wrap:anywhere}#csug small{color:var(--soft);font-size:14px;flex:none;max-width:45%;text-align:end}#csug [data-newshop] b{color:var(--acct)}
+.kb dialog[open]{position:fixed;inset:var(--kt) 0 auto;margin:0 auto;height:var(--kh);max-height:none;border-radius:0;animation:none}.kb .ft{position:static}.kb .db{padding-bottom:12px}.kb .ft{padding-bottom:76px}nav{box-shadow:0 80px 0 var(--card)}
 </style>
 <nav aria-label="화면"><div class="w" style="padding:0">
  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</button>
@@ -383,7 +384,6 @@ const SHOP=(()=>{
   $('csug').innerHTML=(L.length?`<span class="sg">${v?'이 카페인가요?':'자주 간 카페'}</span>`:'')+L.map(x=>`<button type="button" data-shop="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc([x.at,x.n?`${x.n}잔`:''].filter(Boolean).join(' · '))}</small></button>`).join('')+(v.length>1&&v!=='집에서'&&ccol&&!cafes.some(c=>norm(c.name)===k)?`<button type="button" data-newshop aria-pressed="${fresh===k}"><b>${fresh===k?'저장하면 카페 탭에도 추가돼요':`${L.length?'다른 곳이면':'목록에 없어요.'} "${esc(v)}" 추가하기`}</b></button>`:'')}
  function wire(){
   $('f-shop').addEventListener('input',()=>{fresh='';draw()});
-  $('f-shop').addEventListener('focus',()=>setTimeout(()=>$('shopf').scrollIntoView({block:'start',behavior:'smooth'}),350));
   $('csug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('newshop'in b.dataset){const k=norm($('f-shop').value);fresh=fresh===k?'':k}else{fresh='';$('f-shop').value=b.dataset.shop;$('f-shop').blur()}draw()})}
  const saved=async n=>{const k=fresh;fresh='';if(k&&k===norm(n)&&ccol)try{await addCafe({name:n})}catch{}};
  return{read,typo,draw,wire,saved,reset:()=>{fresh=''}}})();
@@ -789,6 +789,18 @@ new MutationObserver(()=>{if(!$('form').open)return;$('fm').classList.toggle('le
 function bravo(d,k){const n=new Set([...k].map(i=>land0(BY[i]))).size,all=new Set(DEX.map(land0)).size;info('새 원두를 모았어요!',`<div class="pic">${art(d.id)}<p><strong>${full(d)}</strong><br>${d.taste} 맛이 흔해요</p></div>`+list([['모은 원두',`${DEX.length}종 중 ${k.size}종`],['켜진 나라',`${all}곳 중 ${n}곳`]])+'<button type="button" class="btn" id="bmap" style="margin-top:14px">세계지도 보기</button>');$('bmap').onclick=()=>{$('info').close();book='bean';zone='';draw();go('dex')}}
 window.cardScan=CARD.run;
 {const nb=()=>{const f=document.getElementById('nl-badge-frame');document.documentElement.classList.toggle('nb',!!f&&f.getClientRects().length>0)};new MutationObserver(nb).observe(document.documentElement,{childList:true,subtree:true});nb()}
+// 휴대폰 키보드가 입력칸과 목록을 가리지 않게, 글자를 적는 동안 창을 화면 위쪽에 붙이고 높이를 키보드 위까지로 맞춘다
+{const V=window.visualViewport,R=document.documentElement,isText=e=>e?.matches?.('textarea,input:not([type=file]):not([type=date]):not([type=checkbox]):not([type=radio])')&&e.closest('dialog');
+ let full=innerHeight,wide=innerWidth,last=0,on=null,t=0;
+ const place=h=>{R.style.setProperty('--kt',Math.max(0,V.offsetTop)+'px');R.style.setProperty('--kh',h+'px')};
+ const seek=()=>{if(!on)return;const d=on.closest('dialog'),f=on.closest('.f')||on;const y=d.scrollTop+f.getBoundingClientRect().top-d.getBoundingClientRect().top-62;d.scrollTop=y<70?0:y};
+ const off=()=>{on=null;R.classList.remove('kb')};
+ const sync=()=>{if(!V||V.scale>1.05)return;if(innerWidth!==wide){wide=innerWidth;full=innerHeight;last=0}full=Math.max(full,innerHeight);if(!on)return;
+  if(V.height<full-120){const was=R.classList.contains('kb')&&last===V.height;last=V.height;R.classList.add('kb');place(last);if(!was)seek()}else if(performance.now()-t>900)R.classList.remove('kb')};
+ if(V){addEventListener('focusin',e=>{if(!isText(e.target))return;on=e.target;t=performance.now();
+   if(matchMedia('(pointer:coarse)').matches){R.classList.add('kb');place(last||Math.round(full*.52));seek();setTimeout(sync,1000)}});
+  addEventListener('focusout',()=>setTimeout(()=>{if(!isText(document.activeElement))off()},120));
+  V.addEventListener('resize',sync);V.addEventListener('scroll',()=>{if(R.classList.contains('kb'))place(V.height<full-120?V.height:last||Math.round(full*.52))})}}
 $('gps').onclick=()=>{const m=$('bmsg');if(!navigator.geolocation){m.textContent='이 브라우저에서는 위치를 쓸 수 없어요';return}m.textContent='위치를 찾고 있어요…';navigator.geolocation.getCurrentPosition(p=>{const a=+p.coords.latitude.toFixed(3),b=+p.coords.longitude.toFixed(3);okPos(a,b)?setBase('지금 위치',[a,b]):m.textContent='한국 안에서만 쓸 수 있어요'},()=>m.textContent='위치를 못 찾았어요. 위치 허용을 확인하거나 동네를 적어주세요.',{timeout:10000,maximumAge:300000})};
 const bkShow=()=>{let d='';try{d=localStorage.getItem('bk')||''}catch{}$('bkd').textContent='마지막 백업: '+(d?day(d):'아직 없음')},bkDone=()=>{try{localStorage.setItem('bk',today())}catch{}bkShow()};bkShow();
 $('bk1').onclick=async()=>{const f=new File([wonduBackup.get()],`원두도감-백업-${today()}.json`,{type:'application/json'});if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});bkDone();return}catch(e){if(e?.name==='AbortError')return}}
