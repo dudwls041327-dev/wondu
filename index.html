@@ -39,7 +39,7 @@ const db={collection:p=>({onSnapshot(f){(L[p]=L[p]||[]).push(f);setTimeout(()=>f
 addEventListener('storage',e=>{if(e.key===K){fresh();Object.keys(L).forEach(fire)}});
 window.wonduBackup={get:()=>JSON.stringify({app:'wondu',v:1,data:S}),count:()=>Object.keys(S[U]||{}).filter(k=>k!=='_settings').length,put(t){let o;try{o=JSON.parse(t)}catch{throw err('bad')}
  if(o?.app!=='wondu'||!o.data||typeof o.data!=='object')throw err('bad');const m={...S};for(const[p,d]of Object.entries(o.data)){if(!p.startsWith(U)||!d||typeof d!=='object'||Array.isArray(d))continue;const c={};for(const[k,v]of Object.entries(d))if(v&&typeof v==='object'&&!Array.isArray(v))c[k]=v;m[p]={...(m[p]||{}),...c}}const old=S;S=m;try{write()}catch(e){S=old;throw e}Object.keys(L).forEach(fire)}};
-window.claude={use:async n=>({db,user:{id:async()=>'me',isOwner:async()=>false},sample:{limits:async()=>({images:{}}),json:async(p,o)=>{if(!o?.images?.length)throw err('unsupported');return window.cardScan(o.images[0],o.signal,o.src)}}})[n]||null}})();
+window.claude={use:async n=>({db,user:{id:async()=>'me',isOwner:async()=>false},sample:{limits:async()=>({images:{}}),json:async(p,o)=>{if(!o?.images?.length)throw err('unsupported');return window.cardScan(o.images[0],o.signal)}}})[n]||null}})();
 </script>
 </head>
 <body>
@@ -143,6 +143,7 @@ summary{min-height:48px;display:flex;align-items:center;color:var(--soft);cursor
 input[type=search]{appearance:none;-webkit-appearance:none}input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{display:none;-webkit-appearance:none}@media(max-width:619px){dialog{box-shadow:0 100px 0 var(--card),0 200px 0 var(--card),0 300px 0 var(--card),0 400px 0 var(--card),0 500px 0 var(--card),0 600px 0 var(--card),0 700px 0 var(--card)}#form,#find,#cf,#bs,#bg,#rvd{max-height:none;height:calc(100dvh - env(safe-area-inset-top));margin:auto 0 0;border-radius:0}#form>form,#bg>form,#rvd>form,#cf>form,#bs>form{min-height:100%;display:flex;flex-direction:column}#form .db,#bg .db,#rvd .db,#cf .db,#bs .db{flex:1}.kb dialog .db{flex:none!important}}dialog[open]{animation:open .45s ease}dialog::backdrop{animation:open .45s ease}main>section{animation:open .35s ease}@keyframes open{from{opacity:0}}@media(prefers-reduced-motion:reduce){dialog[open],dialog::backdrop,main>section{animation:none}}
 html{background:var(--bg)}.hero{background:none;color:var(--ink);margin:0 0 14px;padding:calc(29px + env(safe-area-inset-top)) 0 0;border-radius:0}main>section:not(#t-home){padding-top:calc(29px + env(safe-area-inset-top))}.hero .soft{color:var(--soft)}.hero .card{background:var(--deep);color:#fff;border-radius:24px;padding:20px;margin-top:16px}.hero .card .soft{color:#c3d6ce}.hero>.hd :focus-visible{outline-color:var(--acct)}
 #sug .mn{width:100%;min-height:54px;padding:10px 16px;border-radius:16px;text-align:start;font-size:16px;line-height:1.4;white-space:normal;word-break:keep-all}
+#fm:not([data-step=pic]) .x-pic,#fm[data-step=pic] .x-step,#fm[data-step=pic] #msg{display:none}#pv{position:relative;overflow:hidden;height:calc(100dvh - 292px);min-height:260px;margin-top:12px;border-radius:16px;background:#101413;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}#pimg{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}#pbox{position:absolute;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 9999px #0008;pointer-events:none}#pich{min-height:44px;line-height:1.45}#phand,#repic{display:block;min-height:44px}#phand{margin:6px auto 0}#repic[hidden]{display:none}
 </style>
 <nav aria-label="화면"><div class="w" style="padding:0">
  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</button>
@@ -156,6 +157,8 @@ html{background:var(--bg)}.hero{background:none;color:var(--ink);margin:0 0 14px
   <div class="now x-step" id="now"><span id="nowt" role="status"></span><button type="button" id="fix">고치기</button></div>
   <p id="prev" class="x-step" hidden></p>
   <p id="msg" role="status"></p>
+  <div class="x-pic"><p id="pich" class="soft" role="status"></p><div id="pv" role="img" aria-label="찍은 사진. 마신 커피에 네모를 그어주세요"><img id="pimg" alt="" draggable="false"><i id="pbox" hidden></i></div><button type="button" id="phand" class="soft">직접 적기</button></div>
+  <button type="button" id="repic" class="soft" hidden>다른 커피예요. 사진에서 고르기</button>
   <div class="f x-name"><label for="search-bean">아는 것만 적어도 돼요</label><input autocomplete="off" type="search" name="search-2" enterkeyhint="done" id="search-bean" maxlength="120" placeholder="예: 에티오피아, 라떼"><div class="ch" id="sug" style="margin-top:14px"></div></div>
   <div class="f x-rate" style="margin-top:0"><span class="lb x-all" style="margin-top:18px">평가</span><div id="rate"></div></div>
   <div class="f x-rate" id="shopf"><label for="search-shop">어느 카페 커피예요? (넘어가도 돼요)</label><input type="search" name="search-3" id="search-shop" maxlength="80" placeholder="예: 루하커피" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div id="csug"></div></div>
@@ -357,15 +360,14 @@ const CARD=(()=>{
   const base=mix?'블렌드':id?full(BY[id]):land||(/blend|블렌[드딩]/.test(t)?'블렌드':'');
   return{name:base?[base,/super ?natural|슈퍼 ?내추럴/.test(t)?'슈퍼내추럴':pr[0]].filter(Boolean).join(' '):'',shop,dex:id,notes,process:pr.join(', '),variety:vr.join(', '),roast:'',farm:al?al[0].replace(/ /g,''):'',roasted:dt&&/roast|로스팅|볶/.test(t)?`${dt[1]}-${dt[2].padStart(2,'0')}-${dt[3].padStart(2,'0')}`:'',grams:g?g[1]:'',unsure:base&&!id&&land&&!mix?'어느 지역인지 못 찾았어요. 고치기를 눌러 이름을 확인해 주세요.':''}}
  const text=(img,mode)=>{const p=job.then(async()=>{const w=await worker();await w.setParameters({tessedit_pageseg_mode:mode});return(await w.recognize(img)).data.text});job=p.catch(()=>{});return p};
- const run=(img,signal,src)=>{const p=job.then(async()=>{const stop=()=>{if(signal?.aborted)throw Object.assign(new Error(),{code:'cancelled'})};stop();const w=await worker();let txt='',o={name:''},B=null,used=false;
-  const big=async()=>{used=true;window.scanNote?.('글자가 많아서 조금 더 읽고 있어요…');B=B||await BOARD.load(src);const m=await BOARD.scan(w,B,stop);stop();return m};
-  if(src)try{B=await BOARD.load(src)}catch{src=null}
-  if(B?.tall){const m=await big();if(m.items.length)return{name:'',menu:m};txt=m.text;o=parse(txt);if(o.dex&&o.shop&&o.process)return o}
-  for(const m of['3','11']){stop();await w.setParameters({tessedit_pageseg_mode:m});txt+='\n'+(await w.recognize(img)).data.text;const n=parse(txt);o=!o.dex||(!o.process&&n.process&&n.dex===o.dex)?n:{...o,shop:n.shop};if(o.dex&&o.shop&&(o.process||!B?.tall))break}
-  if(BOARD.hint(txt)){if(!src)return{name:''};if(!used){const m=await big();if(m.items.length)return{name:'',menu:m}}}
-  else if(src&&!used&&!o.name){const m=await big();if(m.items.length)return{name:'',menu:m};o=parse(txt+'\n'+m.text)}
-  return o});job=p.catch(()=>{});return p};
- return{run,parse,text,far,warm:()=>worker().catch(()=>{})}})();
+ const halt=s=>()=>{if(s?.aborted)throw Object.assign(new Error(),{code:'cancelled'})};
+ // 읽던 것을 바로 멈추고 새로 시작한다. 긴 메뉴판을 읽는 도중에 네모를 그었을 때 쓴다
+ const reset=()=>{const w=wk;wk=null;job=Promise.resolve();w?.then(x=>x.terminate()).catch(()=>{})};
+ const use=(f,signal)=>{const p=job.then(async()=>{const stop=halt(signal);stop();const w=await worker();stop();return f(w,stop)});job=p.catch(()=>{});return p};
+ const run=(img,signal)=>use(async(w,stop)=>{let txt='',o={name:''};
+  for(const m of['3','11']){stop();await w.setParameters({tessedit_pageseg_mode:m});txt+='\n'+(await w.recognize(img)).data.text;if(BOARD.many(txt))return{name:'',many:true};const n=parse(txt);o=!o.dex||(!o.process&&n.process&&n.dex===o.dex)?n:{...o,shop:n.shop};if(o.dex&&o.shop)break}
+  return o},signal);
+ return{run,parse,text,far,use,reset,warm:()=>worker().catch(()=>{})}})();
 // 카페 이름: 카드에서 읽기, 비슷한 이름 고르기, 살짝 틀린 이름도 방문으로 잇기
 // 메뉴판: 커피가 여러 개 적힌 사진이면 한 줄씩 나눠서 고르게 한다. 사진은 폰 안에서만 읽는다
 let board=null;
@@ -378,16 +380,31 @@ const BOARD=(()=>{
  function clean(l){let t=l.replace(/5[ㄴL](\d\d)/g,'SL$1').normalize('NFKC').replace(/[|「」『』]/g,' ').trim(),price=false,num=false,tag='';
   t=t.replace(/\s+[₩]?(\d{1,2}[.,]\s?\d{1,3}|(?!741)\d{4,6}|\d{1,3}(?=\s*\/))\s*(원|\/|\(|$).*$/,()=>{price=true;return''});
   t=t.replace(/^.{0,16}?(?:^|[\s:;…-])\d{1,2}\s?[.)]?\s?(?=[[가-힣A-Z])/,()=>{num=true;return''}).replace(/^\s*\[([^\]]{1,12})\]\s*/,(_,x)=>{tag=x;return''}).replace(/^(\s|ice|hot|[^가-힣A-Za-z])+/i,'');
-  const W0=fixT(t).split(/\s+/).filter(Boolean),kr=/[가-힣]{2}/.test(t),W1=W0.filter(w=>kr&&/^[A-Z]{3,}$/.test(w)&&!/^(SHB|SHG|COE|TOP|ASD)$/.test(w)?false:/[가-힣]{1,}/.test(w)?!/[ㄱ-ㅎㅏ-ㅣ]/.test(w):OKW.test(w));t=W1.join(' ').replace(/\s\d$/,'').trim();const lost=W0.filter(w=>!W1.includes(w)&&/[가-힣A-Za-zㄱ-ㅎ]/.test(w)).length;
+  const W0=fixT(t.replace(/\([^)]*\)?\s*$/,'')).replace(/COE#(?!\d)\S*/g,' ').split(/\s+/).filter(Boolean),kr=/[가-힣]{2}/.test(t),W1=W0.filter(w=>kr&&/^[A-Z]{3,}$/.test(w)&&!/^(SHB|SHG|COE|TOP|ASD)$/.test(w)?false:/[가-힣]{1,}/.test(w)?!/[ㄱ-ㅎㅏ-ㅣ]/.test(w):OKW.test(w));t=W1.join(' ').replace(/\s\d$/,'').trim();const lost=W0.filter(w=>!W1.includes(w)&&/[가-힣A-Za-zㄱ-ㅎ]/.test(w)).length;
   if(/디카페인|decaf/i.test(tag)&&!/디카페인|decaf/i.test(t))t+=' 디카페인';
   return{t,price,num,lost}}
- function items(L){const seen=new Set(),out=[];for(const l of L){const raw=l.text;if(/%/.test(raw)||/^\W*(country|region|origin|producer|나라|산지|원산지|지역|농장)\b/i.test(raw))continue;const c=clean(raw);if(c.t.length<4||c.t.length>90||/[요다죠]\s*[.!?]?$/.test(c.t)&&!c.price)continue;const p=CARD.parse(c.t);if(!p.name||p.name.startsWith('블렌드'))continue;if(!(c.price||c.num)&&c.t.replace(/\s/g,'').length<6)continue;const k=norm(c.t);if(seen.has(k))continue;seen.add(k);out.push({name:c.t,dex:p.dex,process:p.process,variety:p.variety,box:l.bbox,mark:c.price||c.num})}
-  return out.length>2||(out.length>1&&out.every(x=>x.mark))?out:[]}
- const hint=t=>items(t.split('\n').map(text=>({text}))).length;
- async function scan(w,b,stop){gray(b);await w.setParameters({tessedit_pageseg_mode:'3'});const d=(await w.recognize(b.cv,{},{text:true,blocks:true})).data,L=(d.blocks||[]).flatMap(x=>x.paragraphs.flatMap(y=>y.lines)).map(l=>({text:l.text,bbox:l.bbox})); // 값은 보이는데 이름을 덜 읽은 줄은 그 줄만 크게 다시 읽는다
-  if(items(L).length>1||L.filter(l=>clean(l.text).price).length>2){const med=L.map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b)[L.length>>1]||30;let n=0;for(const l of L){const c=clean(l.text);if(!c.price||n>13)continue;const pc=CARD.parse(c.t),good=!!pc.name;if(good&&!c.lost&&pc.process&&!/(^|\s)A\s/.test(l.text))continue;if(!good&&!/\d\s*\/\s*\d|\d원|\d{1,2}[.,]\d/.test(l.text.slice(-24)))continue;stop();n++;
+ function items(L,min=3){const seen=new Set(),out=[];for(const l of L){const raw=l.text;if(/%/.test(raw)||/^\W*(country|region|origin|producer|나라|산지|원산지|지역|농장)\b/i.test(raw))continue;const c=clean(raw);if(c.t.length<4||c.t.length>90||/[요다죠]\s*[.!?]?$/.test(c.t)&&!c.price)continue;const p=CARD.parse(c.t);if(!p.name||p.name.startsWith('블렌드'))continue;if(!(c.price||c.num)&&c.t.replace(/\s/g,'').length<6)continue;const k=norm(c.t);if(seen.has(k))continue;const pv=out.at(-1);if(pv&&pv.process&&!p.process&&!c.price&&pv.name.slice(0,2)===c.t.slice(0,2))continue;seen.add(k);out.push({name:c.t,dex:p.dex,process:p.process,variety:p.variety,box:l.bbox,mark:c.price||c.num})}
+  if(out.some(x=>x.mark||x.process))for(let i=out.length;i--;)if(!out[i].mark&&!out[i].process)out.splice(i,1);
+  return out.length>=min||(out.length>1&&out.every(x=>x.mark))?out:[]}
+ // 커피가 여러 개 적힌 사진인가
+ const many=t=>{const L=t.split('\n').map(text=>({text}));if(items(L).length>1)return true;const c=L.map(l=>clean(l.text));return c.filter(x=>x.price).length>3||new Set(c.filter(x=>x.t.length>5&&x.num&&CARD.parse(x.t).name).map(x=>x.t)).size>1};
+ const lines=d=>(d.blocks||[]).flatMap(x=>x.paragraphs.flatMap(y=>y.lines)).map(l=>({text:l.text,bbox:l.bbox}));
+ // 값은 보이는데 이름을 덜 읽은 줄은 그 줄만 크게 다시 읽는다
+  const again=async(w,b,L,stop,all)=>{if(!L.length)return;const med=L.map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b)[L.length>>1]||30;let n=0;for(const l of L){const c=clean(l.text);const pc=CARD.parse(c.t),good=!!pc.name;if(n>13||!(c.price||(all&&good)))continue;if(good&&!c.lost&&pc.process&&!/(^|\s)A\s/.test(l.text))continue;if(!good&&!/\d\s*\/\s*\d|\d원|\d{1,2}[.,]\d/.test(l.text.slice(-24)))continue;stop();n++;
    const y=Math.max(0,l.bbox.y0-med*.35),h=Math.min(b.cv.height-y,l.bbox.y1-l.bbox.y0+med*.7),z=Math.min(1.5,2800/b.cv.width),k=document.createElement('canvas');k.width=Math.round(b.cv.width*z)+40;k.height=Math.round(h*z)+30;const g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);g.drawImage(b.cv,0,y,b.cv.width,h,20,15,b.cv.width*z,h*z);await w.setParameters({tessedit_pageseg_mode:'7'});const t=(await w.recognize(k)).data.text.trim(),q=clean(t),pq=CARD.parse(q.t),sc=(a,b)=>(b.process?3:0)-a.lost+a.t.length/30;if(pq.name&&(!good||sc(q,pq)>sc(c,pc)))l.text=t}}
-  const it=items(L);return{text:d.text,items:it,shop:it.length?SHOP.read(d.text):'',b}}
+ const recog=async(w,cv,mode)=>{await w.setParameters({tessedit_pageseg_mode:mode});return(await w.recognize(cv,{},{text:true,blocks:true})).data};
+ async function scan(w,b,stop){gray(b);const d=await recog(w,b.cv,'3');stop();const L=lines(d);if(items(L).length>1||L.filter(l=>clean(l.text).price).length>2)await again(w,b,L,stop);const it=items(L,2);return{text:d.text,items:it,shop:it.length?SHOP.read(d.text,true):'',b}}
+ // 사진에서 네모 친 곳만 오려서 읽는다
+ const cut=(im,q,max)=>{const k=Math.min(max||2.4,2000/q.w,Math.sqrt(6e6/(q.w*q.h))),c=document.createElement('canvas');c.width=Math.max(8,Math.round(q.w*k));c.height=Math.max(8,Math.round(q.h*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,q.x,q.y,q.w,q.h,0,0,c.width,c.height);return{cv:c,x,k,dark:false}};
+ async function box(w,im,q,stop){const b=cut(im,q);gray(b);
+  // 글자가 가장자리에 붙으면 못 읽어서 둘레에 여백을 둔다
+  const m=24,c=document.createElement('canvas');c.width=b.cv.width+m*2;c.height=b.cv.height+m*2;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b.cv,m,m);b.cv=c;b.x=x;
+  let d=await recog(w,c,'6');stop();let L=lines(d);if(L.length<14)await again(w,b,L,stop,true);let it=items(L,1);
+  if(!it.length&&!CARD.parse(d.text).name){const d2=await recog(w,c,'11');stop();const L2=lines(d2),i2=items(L2,1);if(i2.length||CARD.parse(d2.text).name){d=d2;L=L2;it=i2}}
+  return{text:L.map(l=>l.text.trim()).join('\n'),items:it,b,m}}
+ // 이름 줄 바로 아래에 적힌 맛
+ const under=async(im,q,b,it)=>{const y=q.y+(it.box.y1-b.m)/b.b.k,h=(it.box.y1-it.box.y0)/b.b.k,H=Math.min(im.naturalHeight-y,h*3);if(H<h*.6)return[];const e=cut(im,{x:0,y,w:im.naturalWidth,h:H},1.6);gray(e);const l=h*e.k;return notes({b:e,items:[{box:{y0:-l-2,y1:-2}}]},0)};
+ const head=async(w,im)=>{const e=cut(im,{x:0,y:0,w:im.naturalWidth,h:im.naturalHeight*.2},1.6);gray(e);return SHOP.read((await recog(w,e.cv,'11')).text,true)};
  const WORDS='망고 수박 트로피컬 레모네이드 민트 자스민 재스민 감귤 청포도 자몽 사과 아카시아 베르가못 자두 라즈베리 살구 꿀 플로럴 석류 체리 라벤더 복숭아 파인애플 구아바 장미 럼 다크체리 사탕수수 초콜릿 다크초콜릿 밀크초콜릿 딸기 블루베리 수정과 샴페인 포도 엘더플라워 오렌지블라썸 블랙티 홍차 홍삼 조청 벨벳 소다 레몬 라임 오렌지 캐러멜 카라멜 흑설탕 바닐라 견과 아몬드 헤이즐넛 호두 땅콩 와인 레드와인 블랙커런트 크랜베리 블랙베리 리치 멜론 패션후르츠 패션프루트 시나몬 계피 얼그레이 녹차 히비스커스 메이플 메이플시럽 토피 코코아 카카오 대추 무화과 건포도 자색고구마 군고구마 요거트 크림 버터 유자 한라봉 배 키위 코코넛 구운견과 허브 로즈마리 국화 꽃향'.split(' ');
  const J=new Map(WORDS.map(w=>[w,w.normalize('NFD')]));
  const word=t=>{const s=t.replace(/[^가-힣]/g,'');if(!s)return'';if(J.has(s))return s;const j=s.normalize('NFD');if(j.length<5)return'';for(const[w,k]of J)if(Math.abs(k.length-j.length)<2&&CARD.far(j,k)<=1)return w;return''};
@@ -402,9 +419,46 @@ const BOARD=(()=>{
   const find=txt=>{const L=txt.split(/[,，.·/\n]/),out=[];for(const a of L){const all=word(a);if(all)out.push(all);else for(const v of a.split(/\s+/)){const q=word(v);if(q)out.push(q)}}return[...new Set(out)].slice(0,6)};
   let out=find(await read(.2));if(out.length<3){const o2=find(await read(0));if(o2.length>out.length)out=o2}return out}
  const draw=()=>{const v=$('f-name').value.trim(),w=norm(v),W=v.split(/\s+/).map(norm).filter(Boolean),same=board.items.some(x=>norm(x.name)===w),L=board.items.map((x,i)=>[x,i]).filter(([x])=>!w||same||W.every(q=>norm(x.name).includes(q)));if(!L.length)return false;
-  $('sug').innerHTML=`<span class="sg">메뉴판에서 커피 ${board.items.length}개를 찾았어요. 마신 걸 골라주세요.</span>`+L.map(([x,i])=>`<button type="button" class="mn" data-mi="${i}" aria-pressed="${norm(x.name)===w}">${esc(x.name)}</button>`).join('')+'<span class="sg"></span><button type="button" class="lk" data-nomenu>여기에 없어요</button>';return true};
+  $('sug').innerHTML=`<span class="sg">커피 ${board.items.length}개를 찾았어요. 마신 걸 골라주세요.</span>`+L.map(([x,i])=>`<button type="button" class="mn" data-mi="${i}" aria-pressed="${norm(x.name)===w}">${esc(x.name)}</button>`).join('')+'<span class="sg"></span><button type="button" class="lk" data-nomenu>여기에 없어요</button>';return true};
  async function pick(i){const m=board,x=m.items[i];$('f-name').value=x.name;$('f-dex').value=x.dex||'';$('f-proc').value=x.process;$('f-var').value=x.variety;$('f-notes').value='';if(m.shop&&(!$('f-shop').value||m.last))$('f-shop').value=m.shop;m.last=true;$('msg').textContent='';to('rate');try{const n=x.notes||(x.notes=await notes(m,i));if(board===m&&$('form').open&&$('f-name').value===x.name&&!$('f-notes').value)$('f-notes').value=n.join(', ')}catch{}}
- return{load,scan,hint,draw,pick}})();
+ return{load,scan,many,draw,pick,box,under,head,clean}})();
+// 사진에서 네모로 고르기: 한 손가락으로 긋고, 두 손가락으로 키우고 옮긴다
+const PIC=(()=>{
+ let im=null,url='',V={k:1,x:0,y:0},base=1,P=new Map(),d0=null,pin=null,turn=0;
+ const el=()=>$('pv'),off=()=>{if(url)URL.revokeObjectURL(url);url='';im=null;turn++;P.clear();$('pbox').hidden=true;$('pimg').removeAttribute('src')};
+ const on=()=>!!im,say=t=>{$('pich').textContent=t};
+ const lay=()=>{if(!im)return;const r=el().getBoundingClientRect(),W=im.naturalWidth*base*V.k,H=im.naturalHeight*base*V.k,lim=(v,a,b)=>b<=a?(a-b)/2:Math.min(0,Math.max(a-b,v));V.x=lim(V.x,r.width,W);V.y=lim(V.y,r.height,H);const i=$('pimg');i.style.width=W+'px';i.style.height=H+'px';i.style.transform=`translate(${V.x}px,${V.y}px)`};
+ const fit=()=>{if(!im)return;const r=el().getBoundingClientRect();if(!r.width)return;base=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight);V={k:1,x:0,y:0};lay()};
+ async function set(f){off();const t=turn,u=URL.createObjectURL(f),i=new Image();i.src=u;try{await i.decode()}catch(e){URL.revokeObjectURL(u);throw e}if(t!==turn){URL.revokeObjectURL(u);return}im=i;url=u;$('pimg').src=u}
+ function show(t){if(!im)return false;$('pbox').hidden=true;say(t||'커피 이름과 맛이 들어오게 그어주세요. 두 손가락으로 키울 수 있어요.');to('pic');fit();return true}
+ const at=e=>{const r=el().getBoundingClientRect();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))}};
+ const rect=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+ const paint=q=>{const s=$('pbox').style;$('pbox').hidden=false;s.left=q.x+'px';s.top=q.y+'px';s.width=q.w+'px';s.height=q.h+'px'};
+ function down(e){if(!im)return;e.preventDefault();try{el().setPointerCapture(e.pointerId)}catch{}P.set(e.pointerId,at(e));if(P.size===1){d0=at(e);$('pbox').hidden=true}else{d0=null;$('pbox').hidden=true;const[a,b]=[...P.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,...V}}}
+ function move(e){if(!P.has(e.pointerId))return;e.preventDefault();P.set(e.pointerId,at(e));if(P.size>1&&pin){const[a,b]=[...P.values()],k=Math.max(1,Math.min(8,pin.k*Math.hypot(a.x-b.x,a.y-b.y)/pin.d)),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;V={k,x:cx-(pin.cx-pin.x)*k/pin.k,y:cy-(pin.cy-pin.y)*k/pin.k};lay()}else if(d0){const q=rect(d0,at(e));if(q.w>5||q.h>5)paint(q)}}
+ function up(e){if(!P.has(e.pointerId))return;const end=at(e);P.delete(e.pointerId);if(P.size)return;pin=null;const a=d0;d0=null;if(!a||e.type==='pointercancel'){$('pbox').hidden=true;return}
+  const q=rect(a,end);if(q.w<28||q.h<6){$('pbox').hidden=true;say('누른 채로 끌어서 네모를 그어주세요.');return}
+  const z=base*V.k,pad=2/z,x=Math.max(0,(q.x-V.x)/z-pad),y=Math.max(0,(q.y-V.y)/z-pad),R={x,y,w:Math.min(im.naturalWidth-x,q.w/z+pad*2),h:Math.min(im.naturalHeight-y,q.h/z+pad*2)};if(R.w<12||R.h<6){$('pbox').hidden=true;return}read(R)}
+ const start=()=>{const busy=!!scan;scan?.abort();if(busy)CARD.reset();const c=scan=new AbortController();$('save').disabled=true;return c};
+ const put=o=>{for(const k of['name','dex','proc','var','notes','farm'])$('f-'+k).value=o[k]||'';if(o.shop)$('f-shop').value=o.shop};
+ async function read(q){const ctl=start(),I=im,ok=()=>scan===ctl&&im===I;say('네모 안을 읽고 있어요…');
+  try{const o=await CARD.use((w,stop)=>BOARD.box(w,I,q,stop),ctl.signal);if(!ok())return;scan=null;$('save').disabled=!col;
+   const shop=SHOP.read(o.text,true)||$('f-shop').value;
+   if(o.items.length>1){board={items:o.items,shop,b:o.b};$('f-name').value='';$('msg').textContent='';to('name');who(I);return}
+   const p=CARD.parse(o.text),it=o.items[0],raw=o.text.split('\\n').map(t=>BOARD.clean(t).t).filter(t=>{const n=t.replace(/\s/g,'').length,h=(t.match(/[가-힣]/g)||[]).length,e=(t.match(/[A-Za-z]/g)||[]).length;return n>2&&n<50&&(h/n>.75||(e/n>.85&&/[A-Za-z]{4}/.test(t)))&&!/^(the |filter |drip |brewing )?(coffee|menu|커피|메뉴)s?$/i.test(t)})[0]||'';board=null;
+   if(!it&&!p.name&&!raw){$('pbox').hidden=true;say('글씨를 못 읽었어요. 두 손가락으로 키워서 다시 그어주세요.');return}
+   const own=it&&it.name.length>p.name.length;put({name:(own?it.name:p.name)||raw,dex:it?.dex||p.dex,proc:it?.process||p.process,var:it?.variety||p.variety,notes:p.notes.join(', '),farm:p.farm,shop});
+   $('msg').textContent=it||p.name?'':'이름이 맞는지 확인해 주세요. 고치기를 눌러 바꿀 수 있어요.';to('rate');const n=$('f-name').value;
+   if(it)try{const v=await BOARD.under(I,q,o,it);if(im===I&&$('f-name').value===n&&v.length>p.notes.length)$('f-notes').value=v.join(', ')}catch{}
+   who(I)}
+  catch(e){if(!ok()||e?.code==='cancelled')return;scan=null;$('save').disabled=!col;$('pbox').hidden=true;say('읽지 못했어요. 처음 한 번은 인터넷이 필요해요.')}}
+ // 카페 이름은 보통 사진 위쪽에 있다
+ async function who(I){if($('f-shop').value)return;try{const n=await CARD.use(w=>BOARD.head(w,I));if(n&&im===I&&!$('f-shop').value){$('f-shop').value=n;if(board&&!board.shop)board.shop=n;SHOP.draw()}}catch{}}
+ async function all(){if(!im)return;const ctl=start(),I=im,ok=()=>scan===ctl&&im===I;say('사진 전체를 읽고 있어요. 기다리지 않고 네모를 그어도 돼요.');
+  try{const f=await(await fetch(url)).blob(),b=await BOARD.load(f),m=await CARD.use((w,stop)=>BOARD.scan(w,b,stop),ctl.signal);if(!ok())return;scan=null;$('save').disabled=!col;if(m.items.length){board=m;$('f-name').value='';to('name');return}say('커피 이름을 못 찾았어요. 네모를 그어서 골라주세요.')}
+  catch(e){if(!ok()||e?.code==='cancelled')return;scan=null;$('save').disabled=!col;say('읽지 못했어요. 네모를 그어서 골라주세요.')}}
+ function wire(){const v=el();v.addEventListener('pointerdown',down);v.addEventListener('pointermove',move);v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);for(const t of['touchstart','touchmove','gesturestart'])v.addEventListener(t,e=>e.preventDefault(),{passive:false});addEventListener('resize',()=>{if(step==='pic')fit()});$('phand').onclick=()=>{scan?.abort();if(scan)CARD.reset();scan=null;board=null;$('save').disabled=!col;to('name')};$('repic').onclick=()=>{if(scan){scan.abort();scan=null;pending=false;CARD.reset();$('save').disabled=!col}show()}}
+ return{set,show,on,off,all,wire,say}})();
 const SHOP=(()=>{
  const EN={빈브라더스:'beanbrothers',블랙업:'blackup',브루잉세레모니:'brewingceremony',카테고릭:'categorique',커피파인더:'coffeefinder',헤베커피:'hebecoffee',호커스포커스:'hocuspocus',인텔리젠시아:'intelligentsia',모모스커피:'momoscoffee momos',프로토콜:'protokoll',언페이지:'unpage',파이브브루잉:'fivebrewing',포이어:'foyerroasters',아이덴티티커피랩:'identitycoffeelab identity',키헤이:'kihei',커피몽타주:'coffeemontage',원두잇:'onedoit',레드플랜트:'redplant',스티머스:'steamers',팀트:'timtcoffee',발루토:'valuto',영앤도터스:'younganddaughters',홍익커피바:'hongikcoffeebar hongikcoffee'};
  const jm=s=>norm(s).normalize('NFD'),far=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return m[b.length]};
@@ -418,12 +472,13 @@ const SHOP=(()=>{
   return[...hit,...near].slice(0,5)}
  // 자모 하나까지만 봐준다. 루하커피와 루리커피처럼 진짜 다른 가게는 섞지 않는다
  const typo=s=>{const w=jm(s);if(w.length<6)return[];return cafes.filter(c=>far(w,jm(c.name))<=1)};
- function read(raw){
+ function read(raw,known){
   const t=raw.toLowerCase().normalize('NFKC'),flat=t.replace(/\s+/g,''),word=[...new Set(t.match(/[a-z]{5,}/g)||[])],line=t.split('\n').map(x=>x.replace(/[^a-z]/g,'')).filter(x=>x.length>4&&x.length<30);
   const ok=w=>w.length>5&&(flat.includes(w)||(w.length>7&&[...word,...line].some(x=>Math.abs(x.length-w.length)<4&&far(x,w)<=(w.length>11?3:1))));
   const past=all().filter(x=>x.n&&norm(x.name).length>2&&flat.includes(norm(x.name)))[0];if(past)return past.name;
   const m=cafes.filter(c=>{const k=norm(c.name),b=norm(c.name.split(' ')[0]);return flat.includes(k)||(k==='홍익커피바'&&flat.includes('홍익커피'))||(b.length>2&&flat.includes(b))||en(c.name).split(' ').some(ok)});
   if(m.length){const full=m.filter(c=>flat.includes(norm(c.name)));if(full.length===1)return full[0].name;if(m.length===1)return m[0].name;const b=m[0].name.split(' ')[0];return m.every(c=>c.name.split(' ')[0]===b)?b:''}
+  if(known)return'';
   for(const l of raw.normalize('NFKC').split('\n').map(x=>x.trim().replace(/\s+/g,' '))){
    const k=l.match(/^[가-힣A-Za-z0-9&' ]{2,14}(커피|로스터스|로스터리|커피랩|커피하우스|커피바)$/),e=l.match(/^[A-Za-z][A-Za-z&' ]{2,20} (coffee|roasters|roastery|coffee roasters)$/i);
    if(k&&!/스페셜|오늘|드립|필터|핸드|싱글|원두|아이스|블렌|디카페|좋은|맛있|마신|콜드|브루 ?커피|내린|볶|한잔|한 잔|우리|이 커피/.test(l))return l;
@@ -668,10 +723,10 @@ const val=()=>{const o={};F.forEach(k=>o[k]=$('f-'+k).value);o.rate=on('#rate')[
 function fill(o){pk=null;allLand=false;fine=[...(o.fine||[])];showFine();F.forEach(k=>$('f-'+k).value=o[k]??'');document.querySelectorAll('#rate button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===String(o.rate??'')));document.querySelectorAll('#feel button').forEach(b=>b.setAttribute('aria-pressed',(o.feel||[]).includes(b.dataset.feel)));document.querySelectorAll('#sour button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===String(o.sour??'')))}
 function now(){const n=$('f-name').value.trim();$('nowt').textContent=n||(scan?'카드를 읽고 있어요. 처음 한 번은 조금 걸려요…':'');$('now').classList.toggle('on',!n&&!!scan);$('now').hidden=step==='name'||!(n||scan);$('fix').hidden=!n;prevSeen(n)}
 function prevSeen(n){const k=norm(n),dx=$('f-dex').value,a=editing||!n||step==='all'?[]:rows.filter(r=>norm(r.name)===k),b=a.length||editing||!n||!dx||step==='all'?[]:rows.filter(r=>r.dex===dx),m=a.length?a:b;$('prev').hidden=!m.length||step==='name';if(m.length)$('prev').textContent=`${a.length?'전에':`${BY[dx].name} 원두는 전에`} ${m.length}번 마셔봤어요${has(m[0])?` · ${RATE[m[0].rating]}`:''}`}
-function to(s){if(s==='taste')s='rate';const fx=$('form').open&&s!==step?window.sheetFx?.():null;step=s;$('fm').dataset.step=s;$('ft').textContent={name:'뭐 마셨어요?',rate:'또 마시고 싶어요?',all:editing?'기록 고치기':'커피 정보'}[s];
- $('back').hidden=!((s==='rate'&&(board||!photo)&&!scan)||(s==='all'&&!editing));$('del').hidden=!editing;$('save').textContent=s==='name'?'다음':'저장';$('save').disabled=!col;memo(!!$('f-memo').value||s==='all');now();if(s==='name')sug();SHOP.draw();$('form').scrollTop=0;fx?.()}
+function to(s){if(s==='taste')s='rate';if(s==='pic'&&!PIC.on())s='name';const fx=$('form').open&&s!==step?window.sheetFx?.():null;step=s;$('fm').dataset.step=s;$('repic').hidden=!PIC.on()||s!=='rate';$('repic').textContent=scan?'기다리지 않고 네모로 고르기':'다른 커피예요. 사진에서 고르기';$('ft').textContent={pic:'마신 커피에 네모를 그어주세요',name:'뭐 마셨어요?',rate:'또 마시고 싶어요?',all:editing?'기록 고치기':'커피 정보'}[s];
+ $('back').hidden=!((s==='rate'&&(board||PIC.on()||!photo)&&!scan)||(s==='name'&&PIC.on())||(s==='all'&&!editing));$('del').hidden=!editing;$('save').textContent=s==='pic'?'전체에서 찾기':s==='name'?'다음':'저장';$('save').disabled=!col;memo(!!$('f-memo').value||s==='all');now();if(s==='name')sug();SHOP.draw();$('form').scrollTop=0;fx?.()}
 function memo(o){$('memof').hidden=!o;$('memob').hidden=o||step==='name'}
-function openForm(r,preset={},s='name'){board=null;
+function openForm(r,preset={},s='name'){board=null;PIC.off();
  scan?.abort();scan=null;pending=false;editing=r?.id??null;photo=null;oldPhoto=r?.photo??null;dated=!!r;unsure='';$('msg').textContent='';
  SHOP.reset();fill(r?{name:r.name,memo:r.memo,shop:r.shop,date:r.date,dex:BY[r.dex]?r.dex:'',notes:tags(r).join(', '),proc:r.process,var:r.variety,roast:r.roast,farm:r.farm,rate:r.rating,feel:feels(r),fine:fineOf(r),sour:r.sour}:{date:today(),...preset});
  first=JSON.stringify(val());to(r?'all':s);if($('info').open)$('info').close();if(!$('form').open)$('form').showModal();
@@ -707,13 +762,13 @@ async function readCard(file){
  if(scan!==ctl)return;photo=b;
  if(!sample||!canImg)return fail('지금은 카드를 읽을 수 없어요. 이름만 적어주세요.');
  try{
-  window.scanNote=t=>{if(scan===ctl&&!$('f-name').value)$('nowt').textContent=t};const o=await sample.json(ASK(),{images:[b],signal:ctl.signal,src:file});if(scan!==ctl)return;
-  if(o?.menu){scan=null;pending=false;board=o.menu;$('msg').textContent='';to('name');return}
+  await PIC.set(file).catch(()=>{});if(scan!==ctl)return;if(PIC.on())to('rate');const o=await sample.json(ASK(),{images:[b],signal:ctl.signal});if(scan!==ctl)return;
+  if(PIC.on()&&(o?.many||!o?.name)){scan=null;pending=false;$('save').disabled=!col;$('msg').textContent='';PIC.show(o.many?'커피가 여러 개 있네요. 마신 커피의 이름과 맛이 들어오게 그어주세요.':'글씨를 못 찾았어요. 커피 이름에 네모를 그어주세요.');return}
   const s=x=>typeof x==='string'?x.trim():'';
   if(!s(o?.name))return fail('나라나 원두 이름을 못 읽었어요. 흔들리지 않게 다시 찍거나 아래에서 골라주세요.');
   const got={name:s(o.name),shop:s(o.shop),dex:BY[o.dex]?o.dex:'',notes:Array.isArray(o.notes)?o.notes.map(s).filter(Boolean).slice(0,6).join(', '):'',proc:s(o.process),var:s(o.variety),roast:s(o.roast),farm:s(o.farm)};
   for(const k in got)if(!$('f-'+k).value)$('f-'+k).value=got[k];
-  unsure=s(o.unsure);scan=null;now();SHOP.draw();if(unsure)$('msg').textContent='확인해 주세요: '+unsure;
+  unsure=s(o.unsure);scan=null;now();SHOP.draw();$('repic').hidden=!PIC.on();$('repic').textContent='다른 커피예요. 사진에서 고르기';if(unsure)$('msg').textContent='확인해 주세요: '+unsure;
   if(pending){pending=false;$('save').disabled=false;$('fm').requestSubmit()}
  }catch(e){if(scan!==ctl||e?.code==='cancelled')return;fail(e?.code==='rate_limited'?'지금은 사용량이 많아 카드를 읽지 못했어요. 이름만 적어주세요.':'카드를 읽지 못했어요. 처음 한 번은 인터넷이 필요해요. 아래에서 골라도 돼요.')}
 }
@@ -752,7 +807,7 @@ function toast(t,undo,end,label='되돌리기'){clearTimeout(toastT);endFn?.();e
 $('undo').onclick=async()=>{const f=undoFn;undoFn=endFn=null;clearTimeout(toastT);$('toast').hidden=true;try{await f?.()}catch{toast('되돌리지 못했어요')}};
 
 $('fm').onsubmit=async e=>{
- e.preventDefault();if(!col||saving)return;const v=val();
+ e.preventDefault();if(!col||saving)return;if(step==='pic'){PIC.all();return}const v=val();
  if(!v.name.trim()){if(scan){pending=true;$('save').disabled=true;$('save').textContent='카드를 다 읽으면 저장돼요';return}if(step!=='name'&&step!=='all')to('name');$('msg').textContent='커피 이름을 적어주세요';$('f-name').focus();return}
  if(step==='name'){$('msg').textContent='';if(!v.dex){const n=norm(v.name),d=DEX.find(d=>n.includes(norm(d.name))||(d.country!=='콜롬비아'&&d.country!=='브라질'&&n.includes(norm(d.name.split(' ').pop()))&&norm(d.name.split(' ').pop()).length>2));if(d)$('f-dex').value=d.id}to('rate');return}
  saving=true;$('save').disabled=true;$('save').textContent='저장하고 있어요';
@@ -779,7 +834,7 @@ $('feel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.
 $('sour').innerHTML=SOUR.map((t,i)=>`<button type="button" data-s="${i}" aria-pressed="false">${t}</button>`).join('');
 $('sour').onclick=e=>{const b=e.target.closest('button');if(b){const v=b.getAttribute('aria-pressed')!=='true';document.querySelectorAll('#sour button').forEach(x=>x.setAttribute('aria-pressed',x===b&&v))}};
 $('f-dex').innerHTML='<option value="">목록에 없음·블렌드</option>'+DEX.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
-$('f-date').oninput=()=>dated=true;$('fix').onclick=()=>to('all');$('back').onclick=()=>{pending=false;to({rate:'name',all:'rate'}[step]||'name')};
+$('f-date').oninput=()=>dated=true;$('fix').onclick=()=>to('all');$('back').onclick=()=>{pending=false;const pic=PIC.on();to({rate:board||!pic?'name':'pic',name:pic?'pic':'name',all:'rate'}[step]||'name');if(step==='pic')PIC.show()};
 $('fx').onclick=dismiss;$('form').addEventListener('cancel',e=>{e.preventDefault();dismiss()});$('ix').onclick=()=>$('info').close();
 $('snap').onclick=()=>$('file').click();$('file').onchange=()=>{const L=[...$('file').files];$('file').value='';if(L.length>1)readMany(L);else if(L[0])readCard(L[0])};
 $('mnx').onclick=()=>$('many').close();$('many').addEventListener('close',()=>{batch?.ctl.abort();batch=null});
@@ -834,7 +889,7 @@ $('rvdel').onclick=()=>putRev(null,'리뷰를 지웠어요');
 $('f-name').addEventListener('input',()=>{if(step==='name'){$('f-dex').value='';if(pk)$('f-proc').value='';sug()}});
 $('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mi){BOARD.pick(+d.mi);return}if('nomenu'in d){board=null;sug();return}if('all'in d){allLand=true;sug()}else if('back'in d){const c=land0(pk.d);pk=null;$('f-name').value=c;$('f-dex').value=$('f-proc').value='';sug()}else if(d.c){$('f-name').value=d.c;$('f-dex').value='';sug();$('form').scrollTop=0}else if(d.p){const D=BY[d.p],T=$('f-name').value.toUpperCase().split(/\s+/),has=full(D).split(' ');pk={d:D,a:d.a||'',g:(GRADE[D.country]||'').split(' ').find(x=>T.includes(x.toUpperCase())&&!has.includes(x))||'',p:''};usePk()}else if(d.k){pk[d.k]=pk[d.k]===d.v?'':d.v;usePk()}else{$('f-name').value=d.n;$('f-dex').value=d.d;$('fm').requestSubmit()}};
 
-$('snap').addEventListener('click',()=>CARD.warm());SHOP.wire();
+$('snap').addEventListener('click',()=>CARD.warm());SHOP.wire();PIC.wire();
 $('more').onclick=()=>$('fm').classList.remove('less');
 new MutationObserver(()=>{if(!$('form').open)return;$('fm').classList.toggle('less',!editing&&!$('f-memo').value);sug()}).observe($('form'),{attributes:true,attributeFilter:['open']});
 function bravo(d,k){const n=new Set([...k].map(i=>land0(BY[i]))).size,all=new Set(DEX.map(land0)).size;info('새 원두를 모았어요!',`<div class="pic">${art(d.id)}<p><strong>${full(d)}</strong><br>${d.taste} 맛이 흔해요</p></div>`+list([['모은 원두',`${DEX.length}종 중 ${k.size}종`],['켜진 나라',`${all}곳 중 ${n}곳`]])+'<button type="button" class="btn" id="bmap" style="margin-top:14px">세계지도 보기</button>');$('bmap').onclick=()=>{$('info').close();book='bean';zone='';draw();go('dex')}}
