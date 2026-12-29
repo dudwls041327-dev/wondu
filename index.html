@@ -383,7 +383,7 @@ const BOARD=(()=>{
   const W0=fixT(t.replace(/\([^)]*\)?\s*$/,'')).replace(/COE#(?!\d)\S*/g,' ').split(/\s+/).filter(Boolean),kr=/[가-힣]{2}/.test(t),W1=W0.filter(w=>kr&&/^[A-Z]{3,}$/.test(w)&&!/^(SHB|SHG|COE|TOP|ASD)$/.test(w)?false:/[가-힣]{1,}/.test(w)?!/[ㄱ-ㅎㅏ-ㅣ]/.test(w):OKW.test(w));t=W1.join(' ').replace(/\s\d$/,'').trim();const lost=W0.filter(w=>!W1.includes(w)&&/[가-힣A-Za-zㄱ-ㅎ]/.test(w)).length;
   if(/디카페인|decaf/i.test(tag)&&!/디카페인|decaf/i.test(t))t+=' 디카페인';
   return{t,price,num,lost}}
- function items(L,min=3){const seen=new Set(),out=[];for(const l of L){const raw=l.text;if(/%/.test(raw)||/^\W*(country|region|origin|producer|나라|산지|원산지|지역|농장)\b/i.test(raw))continue;const c=clean(raw);if(c.t.length<4||c.t.length>90||/[요다죠]\s*[.!?]?$/.test(c.t)&&!c.price)continue;const p=CARD.parse(c.t);if(!p.name||p.name.startsWith('블렌드'))continue;if(!(c.price||c.num)&&c.t.replace(/\s/g,'').length<6)continue;const k=norm(c.t);if(seen.has(k))continue;const pv=out.at(-1);if(pv&&pv.process&&!p.process&&!c.price&&pv.name.slice(0,2)===c.t.slice(0,2))continue;seen.add(k);out.push({name:c.t,dex:p.dex,process:p.process,variety:p.variety,box:l.bbox,mark:c.price||c.num})}
+ function items(L,min=3){const seen=new Set(),out=[];for(const l of L){const raw=l.text;if(/%/.test(raw)||/^\W*(country|region|origin|producer|나라|산지|원산지|지역|농장)\b/i.test(raw))continue;const c=clean(raw);if(c.t.length<4||c.t.length>90||/[요다죠]\s*[.!?]?$/.test(c.t)&&!c.price)continue;const p=CARD.parse(c.t);if(!p.name||p.name.startsWith('블렌드'))continue;if(!(c.price||c.num)&&c.t.replace(/\s/g,'').length<6)continue;const k=norm(c.t);if(seen.has(k))continue;const pv=out.at(-1);if(pv&&pv.process&&!p.process&&!/\d[.,]\d|\d{4}/.test(raw)&&pv.name.slice(0,2)===c.t.slice(0,2))continue;seen.add(k);out.push({name:c.t,dex:p.dex,process:p.process,variety:p.variety,box:l.bbox,mark:c.price||c.num})}
   if(out.some(x=>x.mark||x.process))for(let i=out.length;i--;)if(!out[i].mark&&!out[i].process)out.splice(i,1);
   return out.length>=min||(out.length>1&&out.every(x=>x.mark))?out:[]}
  // 커피가 여러 개 적힌 사진인가
@@ -444,7 +444,7 @@ const PIC=(()=>{
  async function read(q){const ctl=start(),I=im,ok=()=>scan===ctl&&im===I;say('네모 안을 읽고 있어요…');
   try{const o=await CARD.use((w,stop)=>BOARD.box(w,I,q,stop),ctl.signal);if(!ok())return;scan=null;$('save').disabled=!col;
    const shop=SHOP.read(o.text,true)||$('f-shop').value;
-   if(o.items.length>1){board={items:o.items,shop,b:o.b};$('f-name').value='';$('msg').textContent='';to('name');who(I);return}
+   if(o.items.length>1){board={items:o.items,shop,b:o.b};put({shop});$('msg').textContent='';to('name');who(I);return}
    const p=CARD.parse(o.text),it=o.items[0],raw=o.text.split('\\n').map(t=>BOARD.clean(t).t).filter(t=>{const n=t.replace(/\s/g,'').length,h=(t.match(/[가-힣]/g)||[]).length,e=(t.match(/[A-Za-z]/g)||[]).length;return n>2&&n<50&&(h/n>.75||(e/n>.85&&/[A-Za-z]{4}/.test(t)))&&!/^(the |filter |drip |brewing )?(coffee|menu|커피|메뉴)s?$/i.test(t)})[0]||'';board=null;
    if(!it&&!p.name&&!raw){$('pbox').hidden=true;say('글씨를 못 읽었어요. 두 손가락으로 키워서 다시 그어주세요.');return}
    const own=it&&it.name.length>p.name.length;put({name:(own?it.name:p.name)||raw,dex:it?.dex||p.dex,proc:it?.process||p.process,var:it?.variety||p.variety,notes:p.notes.join(', '),farm:p.farm,shop});
@@ -455,7 +455,7 @@ const PIC=(()=>{
  // 카페 이름은 보통 사진 위쪽에 있다
  async function who(I){if($('f-shop').value)return;try{const n=await CARD.use(w=>BOARD.head(w,I));if(n&&im===I&&!$('f-shop').value){$('f-shop').value=n;if(board&&!board.shop)board.shop=n;SHOP.draw()}}catch{}}
  async function all(){if(!im)return;const ctl=start(),I=im,ok=()=>scan===ctl&&im===I;say('사진 전체를 읽고 있어요. 기다리지 않고 네모를 그어도 돼요.');
-  try{const f=await(await fetch(url)).blob(),b=await BOARD.load(f),m=await CARD.use((w,stop)=>BOARD.scan(w,b,stop),ctl.signal);if(!ok())return;scan=null;$('save').disabled=!col;if(m.items.length){board=m;$('f-name').value='';to('name');return}say('커피 이름을 못 찾았어요. 네모를 그어서 골라주세요.')}
+  try{const f=await(await fetch(url)).blob(),b=await BOARD.load(f),m=await CARD.use((w,stop)=>BOARD.scan(w,b,stop),ctl.signal);if(!ok())return;scan=null;$('save').disabled=!col;if(m.items.length){board=m;put({shop:m.shop});to('name');return}say('커피 이름을 못 찾았어요. 네모를 그어서 골라주세요.')}
   catch(e){if(!ok()||e?.code==='cancelled')return;scan=null;$('save').disabled=!col;say('읽지 못했어요. 네모를 그어서 골라주세요.')}}
  function wire(){const v=el();v.addEventListener('pointerdown',down);v.addEventListener('pointermove',move);v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);for(const t of['touchstart','touchmove','gesturestart'])v.addEventListener(t,e=>e.preventDefault(),{passive:false});addEventListener('resize',()=>{if(step==='pic')fit()});$('phand').onclick=()=>{scan?.abort();if(scan)CARD.reset();scan=null;board=null;$('save').disabled=!col;to('name')};$('repic').onclick=()=>{if(scan){scan.abort();scan=null;pending=false;CARD.reset();$('save').disabled=!col}show()}}
  return{set,show,on,off,all,wire,say}})();
